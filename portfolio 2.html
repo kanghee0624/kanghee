@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Danny — Videographer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --beige:        #f2ebe0;
+    --beige-warm:   #ede4d5;
+    --beige-mid:    #d9cebb;
+    --sand:         #c4b49a;
+    --tan:          #a0906e;
+    --bark:         #5c4e38;
+    --ink:          #2a2318;
+    --orange:       #c4520f;
+    --orange-mid:   #d96a20;
+    --orange-light: #e8884a;
+    --green-dark:   #243320;
+    --green-mid:    #344d2e;
+    --green-bright: #4a7040;
+    --green-pale:   #e8f0e4;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--beige);
+    color: var(--ink);
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  .cursor {
+    position: fixed; width: 8px; height: 8px;
+    background: var(--orange); border-radius: 50%;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%,-50%); mix-blend-mode: multiply;
+  }
+  .cursor-ring {
+    position: fixed; width: 36px; height: 36px;
+    border: 1px solid rgba(196,82,15,0.35); border-radius: 50%;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%,-50%); transition: all 0.18s ease;
+  }
+
+  .grain {
+    position: fixed; inset: -50%; width: 200%; height: 200%;
+    pointer-events: none; z-index: 1000; opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    animation: grain 0.5s steps(1) infinite;
+  }
+  @keyframes grain {
+    0%,100%{transform:translate(0,0)} 10%{transform:translate(-2%,-3%)} 20%{transform:translate(3%,2%)}
+    30%{transform:translate(-1%,4%)} 40%{transform:translate(4%,-1%)} 50%{transform:translate(-3%,1%)}
+    60%{transform:translate(1%,-4%)} 70%{transform:translate(-4%,3%)} 80%{transform:translate(2%,-2%)} 90%{transform:translate(-2%,3%)}
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    padding: 2rem 4rem; display: flex; justify-content: space-between; align-items: center;
+  }
+  nav::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(to bottom, rgba(242,235,224,0.94) 0%, transparent 100%);
+    pointer-events: none; backdrop-filter: blur(3px);
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif; font-size: 1.4rem;
+    font-weight: 300; letter-spacing: 0.08em; color: var(--ink);
+    text-decoration: none; position: relative;
+  }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; position: relative; }
+  .nav-links a {
+    font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--tan); text-decoration: none; transition: color 0.3s ease;
+  }
+  .nav-links a:hover { color: var(--ink); }
+
+  /* HERO */
+  #home {
+    min-height: 100vh; display: flex; flex-direction: column;
+    justify-content: flex-end; padding: 0 4rem 5rem; position: relative; overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 65% 55% at 78% 30%, rgba(196,82,15,0.09) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 65% at 15% 78%, rgba(52,77,46,0.11) 0%, transparent 58%),
+      radial-gradient(ellipse 100% 90% at 50% 50%, rgba(217,206,187,0.45) 0%, transparent 75%),
+      linear-gradient(160deg, #f2ebe0 0%, #e9e0ce 45%, #ddd4c2 100%);
+  }
+  .hero-circle {
+    position: absolute; width: 55vw; height: 55vw; border-radius: 50%;
+    top: 50%; right: -8vw; transform: translateY(-50%);
+    border: 1px solid rgba(196,82,15,0.1); pointer-events: none;
+  }
+  .hero-circle::before {
+    content: ''; position: absolute; inset: 9%; border-radius: 50%;
+    border: 1px solid rgba(52,77,46,0.08);
+  }
+  .hero-circle::after {
+    content: ''; position: absolute; inset: 22%; border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(196,82,15,0.06) 0%, transparent 70%);
+  }
+  .hero-content { position: relative; z-index: 2; max-width: 820px; }
+  .hero-eyebrow {
+    font-size: 0.65rem; letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--green-mid); margin-bottom: 1.5rem;
+    opacity: 0; animation: fadeUp 1s ease 0.3s forwards;
+  }
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(4rem, 9vw, 8.5rem); font-weight: 300;
+    line-height: 0.95; letter-spacing: -0.02em; color: var(--ink);
+    margin-bottom: 2rem; opacity: 0; animation: fadeUp 1.1s ease 0.5s forwards;
+  }
+  .hero-title em { font-style: italic; color: var(--orange); }
+  .hero-sub {
+    font-size: 0.85rem; letter-spacing: 0.04em; color: var(--bark);
+    line-height: 1.9; max-width: 400px;
+    opacity: 0; animation: fadeUp 1.1s ease 0.8s forwards; margin-bottom: 3rem;
+  }
+  .hero-cta {
+    display: inline-flex; align-items: center; gap: 1rem;
+    font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--ink); text-decoration: none;
+    opacity: 0; animation: fadeUp 1.1s ease 1s forwards; transition: gap 0.3s ease;
+  }
+  .hero-cta:hover { gap: 1.6rem; }
+  .hero-cta .line { width: 48px; height: 1px; background: var(--orange); transition: width 0.3s ease; }
+  .hero-cta:hover .line { width: 70px; }
+  .hero-scroll {
+    position: absolute; right: 4rem; bottom: 5rem;
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    opacity: 0; animation: fadeIn 1.5s ease 1.5s forwards;
+  }
+  .hero-scroll span {
+    font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--tan); writing-mode: vertical-rl;
+  }
+  .scroll-line {
+    width: 1px; height: 60px;
+    background: linear-gradient(to bottom, var(--tan), transparent);
+    animation: scrollPulse 2s ease infinite;
+  }
+  @keyframes scrollPulse {
+    0%,100%{opacity:0.4} 50%{opacity:1}
+  }
+
+  /* REEL */
+  .reel-strip {
+    width: 100%; overflow: hidden; padding: 2.5rem 0;
+    background: var(--green-dark);
+    border-top: 1px solid rgba(36,51,32,0.3);
+    border-bottom: 1px solid rgba(36,51,32,0.3);
+  }
+  .reel-track { display: flex; animation: scrollReel 32s linear infinite; width: max-content; }
+  .reel-item {
+    font-family: 'Cormorant Garamond', serif; font-size: 1rem; font-style: italic;
+    color: rgba(232,224,204,0.55); padding: 0 2.5rem; white-space: nowrap; position: relative;
+  }
+  .reel-item::after { content: '·'; position: absolute; right: 0; color: var(--orange-mid); opacity: 0.65; }
+  @keyframes scrollReel { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+  section { position: relative; }
+  .section-label { font-size: 0.6rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--orange); margin-bottom: 1rem; }
+
+  /* ABOUT */
+  #about {
+    padding: 10rem 4rem; display: grid;
+    grid-template-columns: 1fr 1fr; gap: 8rem; align-items: center;
+    background: var(--beige);
+  }
+  .about-visual { position: relative; aspect-ratio: 3/4; max-width: 420px; }
+  .about-frame {
+    width: 100%; height: 100%;
+    background: linear-gradient(145deg, var(--beige-warm) 0%, var(--beige-mid) 100%);
+    border: 1px solid rgba(160,144,110,0.28); position: relative; overflow: hidden;
+  }
+  .about-frame::before {
+    content: ''; position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 55% 50% at 35% 65%, rgba(196,82,15,0.1) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 55% at 75% 25%, rgba(52,77,46,0.09) 0%, transparent 55%);
+  }
+  .about-placeholder {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .about-placeholder-text {
+    font-family: 'Cormorant Garamond', serif; font-size: 0.8rem;
+    font-style: italic; color: var(--sand); letter-spacing: 0.1em;
+  }
+  .frame-corner { position: absolute; width: 20px; height: 20px; border-color: rgba(196,82,15,0.4); border-style: solid; }
+  .frame-corner.tl { top:16px; left:16px; border-width:1px 0 0 1px; }
+  .frame-corner.tr { top:16px; right:16px; border-width:1px 1px 0 0; }
+  .frame-corner.bl { bottom:16px; left:16px; border-width:0 0 1px 1px; }
+  .frame-corner.br { bottom:16px; right:16px; border-width:0 1px 1px 0; }
+  .about-number {
+    position: absolute; bottom: -1.5rem; right: -1.5rem;
+    font-family: 'Cormorant Garamond', serif; font-size: 8rem; font-weight: 300;
+    color: rgba(196,82,15,0.07); line-height: 1; user-select: none;
+  }
+  .about-text h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.5rem, 4vw, 3.8rem); font-weight: 300;
+    line-height: 1.15; color: var(--ink); margin-bottom: 2rem;
+  }
+  .about-text h2 em { font-style: italic; color: var(--orange); }
+  .about-body { font-size: 0.9rem; line-height: 2; color: var(--bark); margin-bottom: 2.5rem; }
+  .about-tags { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .tag {
+    font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--green-dark); border: 1px solid rgba(52,77,46,0.3);
+    padding: 0.4rem 0.9rem; background: var(--green-pale);
+  }
+
+  /* WORK */
+  #work { padding: 8rem 4rem; background: var(--beige-warm); }
+  .work-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 5rem; }
+  .work-header h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.5rem, 5vw, 4.5rem); font-weight: 300; color: var(--ink); line-height: 1.1;
+  }
+  .work-header h2 em { font-style: italic; color: var(--orange); }
+  .work-filter { display: flex; gap: 1.5rem; list-style: none; }
+  .work-filter button {
+    background: none; border: none; font-family: 'Jost', sans-serif;
+    font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--tan); cursor: none; padding: 0; transition: color 0.3s ease; position: relative;
+  }
+  .work-filter button.active { color: var(--ink); }
+  .work-filter button.active::after {
+    content: ''; position: absolute; bottom: -4px; left: 0; width: 100%; height: 1px; background: var(--orange);
+  }
+  .work-filter button:hover { color: var(--ink); }
+
+  .work-grid {
+    display: grid; grid-template-columns: repeat(12, 1fr);
+    grid-auto-rows: 80px; gap: 10px;
+  }
+  .work-item:nth-child(1){grid-column:1/8;grid-row:1/6}
+  .work-item:nth-child(2){grid-column:8/13;grid-row:1/4}
+  .work-item:nth-child(3){grid-column:8/13;grid-row:4/7}
+  .work-item:nth-child(4){grid-column:1/5;grid-row:6/9}
+  .work-item:nth-child(5){grid-column:5/13;grid-row:6/9}
+  .work-item:nth-child(6){grid-column:1/6;grid-row:9/12}
+  .work-item:nth-child(7){grid-column:6/13;grid-row:9/12}
+
+  .work-item {
+    position: relative; overflow: hidden;
+    border: 1px solid rgba(160,144,110,0.2); cursor: none;
+    transition: opacity 0.4s ease;
+  }
+  .work-bg { position: absolute; inset: 0; transition: transform 0.7s cubic-bezier(0.25,0.46,0.45,0.94); }
+  .work-item:hover .work-bg { transform: scale(1.05); }
+
+  .work-item:nth-child(1) .work-bg{background:linear-gradient(145deg,#2a3d28 0%,#1d2b1b 100%)}
+  .work-item:nth-child(2) .work-bg{background:linear-gradient(155deg,#3d2a18 0%,#2a1c0e 100%)}
+  .work-item:nth-child(3) .work-bg{background:linear-gradient(145deg,#243320 0%,#192518 100%)}
+  .work-item:nth-child(4) .work-bg{background:linear-gradient(135deg,#3a2c1a 0%,#281e10 100%)}
+  .work-item:nth-child(5) .work-bg{background:linear-gradient(155deg,#1e2e1c 0%,#151f14 100%)}
+  .work-item:nth-child(6) .work-bg{background:linear-gradient(145deg,#40280e 0%,#2d1c0a 100%)}
+  .work-item:nth-child(7) .work-bg{background:linear-gradient(160deg,#2a3d28 0%,#1a2818 100%)}
+
+  .work-item:nth-child(1) .work-bg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 50% 60% at 30% 60%,rgba(74,112,64,0.38) 0%,transparent 65%)}
+  .work-item:nth-child(2) .work-bg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 65% 40%,rgba(196,82,15,0.35) 0%,transparent 65%)}
+  .work-item:nth-child(3) .work-bg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 55% 55% at 50% 55%,rgba(74,112,64,0.32) 0%,transparent 65%)}
+  .work-item:nth-child(4) .work-bg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 40% 55%,rgba(196,82,15,0.3) 0%,transparent 65%)}
+  .work-item:nth-child(5) .work-bg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 55% 60% at 60% 40%,rgba(52,77,46,0.38) 0%,transparent 65%)}
+  .work-item:nth-child(6) .work-bg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 40% 55%,rgba(217,106,32,0.35) 0%,transparent 65%)}
+  .work-item:nth-child(7) .work-bg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 55% 60% at 55% 50%,rgba(74,112,64,0.32) 0%,transparent 65%)}
+
+  .work-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(26,18,8,0.82) 0%, transparent 55%);
+    opacity: 0; transition: opacity 0.4s ease;
+  }
+  .work-item:hover .work-overlay { opacity: 1; }
+  .work-inner { position: absolute; inset: 0; display: flex; align-items: flex-end; padding: 1.5rem; }
+  .work-meta { position: relative; z-index: 2; opacity: 0; transform: translateY(6px); transition: all 0.4s ease; }
+  .work-item:hover .work-meta { opacity: 1; transform: translateY(0); }
+  .work-cat { font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--orange-light); margin-bottom: 0.3rem; }
+  .work-title { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-weight: 300; color: #f5f0e2; }
+  .work-placeholder-icon {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    font-family: 'Cormorant Garamond', serif; font-style: italic;
+    font-size: 0.75rem; letter-spacing: 0.1em; color: rgba(242,235,224,0.2);
+    transition: opacity 0.4s ease; white-space: nowrap;
+  }
+  .work-item:hover .work-placeholder-icon { opacity: 0; }
+
+  /* VISION */
+  #vision {
+    padding: 7rem 4rem; text-align: center; position: relative; overflow: hidden;
+    background: var(--green-dark);
+  }
+  #vision::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(196,82,15,0.08) 0%, transparent 70%);
+  }
+  .vision-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.8rem, 3.5vw, 3rem); font-weight: 300; font-style: italic;
+    line-height: 1.55; color: #e8e0cc; max-width: 820px; margin: 0 auto 2rem;
+    position: relative; z-index: 1;
+  }
+  .vision-quote::before {
+    content: '\201C'; font-size: 7rem; color: rgba(196,82,15,0.2);
+    position: absolute; top: -2.5rem; left: -2rem; line-height: 1; font-style: normal;
+  }
+  .vision-attr { font-size: 0.68rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--orange-light); }
+
+  /* CONTACT */
+  #contact {
+    padding: 10rem 4rem 6rem; display: grid;
+    grid-template-columns: 1fr 1fr; gap: 6rem; align-items: start;
+    background: var(--beige);
+  }
+  #contact h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3rem, 5vw, 5rem); font-weight: 300; line-height: 1.05;
+    color: var(--ink); margin-bottom: 1.5rem;
+  }
+  #contact h2 em { font-style: italic; color: var(--orange); }
+  .contact-desc { font-size: 0.88rem; line-height: 2; color: var(--bark); margin-bottom: 3rem; max-width: 400px; }
+  .contact-links { display: flex; flex-direction: column; gap: 1rem; }
+  .contact-link {
+    display: flex; align-items: center; gap: 1rem;
+    font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--tan); text-decoration: none; transition: color 0.3s ease, gap 0.3s ease;
+  }
+  .contact-link:hover { color: var(--ink); gap: 1.4rem; }
+  .contact-link .c-line { width: 30px; height: 1px; background: currentColor; transition: width 0.3s ease; }
+  .contact-link:hover .c-line { width: 50px; }
+  .contact-form { display: flex; flex-direction: column; }
+  .form-group { border-bottom: 1px solid rgba(160,144,110,0.22); padding: 1.2rem 0; position: relative; }
+  .form-group label { font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--tan); display: block; margin-bottom: 0.5rem; }
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    background: none; border: none; outline: none;
+    font-family: 'Jost', sans-serif; font-size: 0.9rem; font-weight: 300;
+    color: var(--ink); width: 100%; resize: none; cursor: none;
+  }
+  .form-group textarea { min-height: 80px; }
+  .form-group select option { background: var(--beige); color: var(--ink); }
+  .form-group::after {
+    content: ''; position: absolute; bottom: -1px; left: 0;
+    width: 0; height: 1px; background: var(--orange); transition: width 0.4s ease;
+  }
+  .form-group:focus-within::after { width: 100%; }
+  .form-submit {
+    margin-top: 2.5rem; display: inline-flex; align-items: center; gap: 1rem;
+    background: var(--green-dark); border: none; padding: 1rem 2rem;
+    font-family: 'Jost', sans-serif; font-size: 0.7rem; letter-spacing: 0.2em;
+    text-transform: uppercase; color: #e8e0cc; cursor: none;
+    transition: all 0.35s ease; align-self: flex-start;
+  }
+  .form-submit:hover { background: var(--green-mid); gap: 1.6rem; }
+
+  .divider {
+    height: 1px; margin: 0 4rem; width: calc(100% - 8rem);
+    background: linear-gradient(to right, transparent, rgba(160,144,110,0.25), transparent);
+  }
+
+  footer {
+    padding: 2rem 4rem; display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid rgba(160,144,110,0.18); background: var(--beige);
+  }
+  footer p { font-size: 0.65rem; letter-spacing: 0.12em; color: var(--tan); }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+  .reveal { opacity: 0; transform: translateY(32px); transition: opacity 0.9s ease, transform 0.9s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  ::placeholder { color: rgba(160,144,110,0.4); }
+  ::selection { background: rgba(196,82,15,0.15); }
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav>
+  <a href="#home" class="nav-logo">Danny</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#work">Work</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<section id="home">
+  <div class="hero-bg"></div>
+  <div class="hero-circle"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Videographer &amp; Visual Storyteller</p>
+    <h1 class="hero-title">Frames<br>that <em>breathe.</em></h1>
+    <p class="hero-sub">Sports, nature, and city — captured with a dreamy, cinematic eye. Every frame is a feeling.</p>
+    <a href="#work" class="hero-cta"><span class="line"></span>View my work</a>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<div class="reel-strip">
+  <div class="reel-track">
+    <span class="reel-item">Sports Cinematography</span>
+    <span class="reel-item">Nature &amp; Landscape</span>
+    <span class="reel-item">City Life</span>
+    <span class="reel-item">Highlight Reels</span>
+    <span class="reel-item">Documentary Style</span>
+    <span class="reel-item">OBA Basketball</span>
+    <span class="reel-item">Cinematic Vlog</span>
+    <span class="reel-item">Sports Cinematography</span>
+    <span class="reel-item">Nature &amp; Landscape</span>
+    <span class="reel-item">City Life</span>
+    <span class="reel-item">Highlight Reels</span>
+    <span class="reel-item">Documentary Style</span>
+    <span class="reel-item">OBA Basketball</span>
+    <span class="reel-item">Cinematic Vlog</span>
+  </div>
+</div>
+
+<section id="about">
+  <div class="about-visual reveal">
+    <div class="about-frame">
+      <div class="frame-corner tl"></div><div class="frame-corner tr"></div>
+      <div class="frame-corner bl"></div><div class="frame-corner br"></div>
+      <div class="about-placeholder"><p class="about-placeholder-text">— your photo here —</p></div>
+    </div>
+    <div class="about-number">01</div>
+  </div>
+  <div class="about-text reveal">
+    <p class="section-label">About</p>
+    <h2>Telling stories<br>through <em>light</em><br>and motion.</h2>
+    <p class="about-body">
+      I'm Danny — a videographer based in Southern California with a background in exercise science and a deep love for sports. My work sits at the intersection of athletic energy and quiet, cinematic beauty. Whether I'm courtside at an OBA game or chasing golden hour in the hills, I'm looking for the same thing: a frame that makes you feel something.
+      <br><br>
+      My style leans dreamy and warm — soft tones, natural light, unhurried pacing. I shoot with the Sony FX3 and believe the best footage lives in the moments between the action.
+    </p>
+    <div class="about-tags">
+      <span class="tag">Sports</span><span class="tag">Nature</span><span class="tag">City</span>
+      <span class="tag">Highlight Films</span><span class="tag">OBA League</span><span class="tag">Sony FX3</span>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section id="work">
+  <div class="work-header reveal">
+    <h2>Selected<br><em>works</em></h2>
+    <ul class="work-filter">
+      <li><button class="active" onclick="filterWork('all',this)">All</button></li>
+      <li><button onclick="filterWork('sports',this)">Sports</button></li>
+      <li><button onclick="filterWork('nature',this)">Nature</button></li>
+      <li><button onclick="filterWork('city',this)">City</button></li>
+    </ul>
+  </div>
+  <div class="work-grid reveal">
+    <div class="work-item" data-cat="sports">
+      <div class="work-bg"></div><div class="work-overlay"></div>
+      <span class="work-placeholder-icon">Sports · Courts</span>
+      <div class="work-inner"><div class="work-meta"><p class="work-cat">Sports</p><p class="work-title">OBA Season Highlight Reel</p></div></div>
+    </div>
+    <div class="work-item" data-cat="nature">
+      <div class="work-bg"></div><div class="work-overlay"></div>
+      <span class="work-placeholder-icon">Nature · Light</span>
+      <div class="work-inner"><div class="work-meta"><p class="work-cat">Nature</p><p class="work-title">Golden Hour Series</p></div></div>
+    </div>
+    <div class="work-item" data-cat="city">
+      <div class="work-bg"></div><div class="work-overlay"></div>
+      <span class="work-placeholder-icon">City · Motion</span>
+      <div class="work-inner"><div class="work-meta"><p class="work-cat">City</p><p class="work-title">Downtown Drift</p></div></div>
+    </div>
+    <div class="work-item" data-cat="sports">
+      <div class="work-bg"></div><div class="work-overlay"></div>
+      <span class="work-placeholder-icon">Sports · Energy</span>
+      <div class="work-inner"><div class="work-meta"><p class="work-cat">Sports</p><p class="work-title">Court Culture</p></div></div>
+    </div>
+    <div class="work-item" data-cat="nature">
+      <div class="work-bg"></div><div class="work-overlay"></div>
+      <span class="work-placeholder-icon">Nature · Stillness</span>
+      <div class="work-inner"><div class="work-meta"><p class="work-cat">Nature</p><p class="work-title">Morning Mist, San Gabriel</p></div></div>
+    </div>
+    <div class="work-item" data-cat="city">
+      <div class="work-bg"></div><div class="work-overlay"></div>
+      <span class="work-placeholder-icon">City · Night</span>
+      <div class="work-inner"><div class="work-meta"><p class="work-cat">City</p><p class="work-title">Neon &amp; Concrete</p></div></div>
+    </div>
+    <div class="work-item" data-cat="sports">
+      <div class="work-bg"></div><div class="work-overlay"></div>
+      <span class="work-placeholder-icon">Sports · Atmosphere</span>
+      <div class="work-inner"><div class="work-meta"><p class="work-cat">Sports</p><p class="work-title">Game Day Documentary</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="vision">
+  <p class="vision-quote reveal">
+    I don't just record what's happening — I look for what's felt. The space between a player's breath and the buzzer. The way city light pools on wet asphalt. That's where I live with the camera.
+  </p>
+  <p class="vision-attr reveal">— Danny, on his approach</p>
+</section>
+
+<div class="divider"></div>
+
+<section id="contact">
+  <div class="reveal">
+    <p class="section-label">Contact</p>
+    <h2>Let's make<br>something<br><em>beautiful.</em></h2>
+    <p class="contact-desc">Have a project in mind? A game to cover, a landscape to chase, or a story to tell? I'd love to hear about it.</p>
+    <div class="contact-links">
+      <a href="mailto:hello@youremail.com" class="contact-link"><span class="c-line"></span>hello@youremail.com</a>
+      <a href="https://instagram.com" class="contact-link" target="_blank"><span class="c-line"></span>Instagram</a>
+      <a href="https://youtube.com" class="contact-link" target="_blank"><span class="c-line"></span>YouTube</a>
+    </div>
+  </div>
+  <form class="contact-form reveal" onsubmit="handleSubmit(event)">
+    <div class="form-group"><label>Name</label><input type="text" placeholder="Your name"/></div>
+    <div class="form-group"><label>Email</label><input type="email" placeholder="your@email.com"/></div>
+    <div class="form-group">
+      <label>Project type</label>
+      <select>
+        <option value="" disabled selected>Select a type</option>
+        <option>Sports — Game Coverage</option>
+        <option>Sports — Highlight Reel</option>
+        <option>Nature / Landscape</option>
+        <option>City / Urban</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Tell me about it</label><textarea placeholder="Share your vision..."></textarea></div>
+    <button type="submit" class="form-submit">Send it <span style="font-size:1rem">→</span></button>
+  </form>
+</section>
+
+<footer>
+  <p>© 2026 Danny. All rights reserved.</p>
+  <p>Southern California</p>
+</footer>
+
+<script>
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+  function animateCursor(){
+    cursor.style.left=mx+'px';cursor.style.top=my+'px';
+    rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;
+    ring.style.left=rx+'px';ring.style.top=ry+'px';
+    requestAnimationFrame(animateCursor);
+  }
+  animateCursor();
+
+  const reveals=document.querySelectorAll('.reveal');
+  const obs=new IntersectionObserver((entries)=>{
+    entries.forEach((e,i)=>{if(e.isIntersecting)setTimeout(()=>e.target.classList.add('visible'),i*80);});
+  },{threshold:0.1});
+  reveals.forEach(el=>obs.observe(el));
+
+  function filterWork(cat,btn){
+    document.querySelectorAll('.work-filter button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.work-item').forEach(item=>{
+      const match=cat==='all'||item.dataset.cat===cat;
+      item.style.opacity=match?'1':'0.18';
+      item.style.pointerEvents=match?'auto':'none';
+    });
+  }
+
+  function handleSubmit(e){
+    e.preventDefault();
+    const btn=e.target.querySelector('.form-submit');
+    btn.textContent="Sent. I'll be in touch ✦";
+    btn.style.background='var(--green-bright)';
+  }
+</script>
+</body>
+</html>
